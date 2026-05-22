@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRANGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0b10;
+  --bg2:#10101a;
+  --bg3:#16162a;
+  --gold:#e8c87a;
+  --gold2:#c9a84c;
+  --gold-glow:rgba(232,200,122,0.18);
+  --gold-glow2:rgba(232,200,122,0.06);
+  --text:#f0ede6;
+  --text2:#9b9490;
+  --text3:#5a5650;
+  --card:#13131f;
+  --card-hover:#1a1a2e;
+  --border:rgba(232,200,122,0.12);
+  --border2:rgba(255,255,255,0.06);
+  --radius:14px;
+  --font-display:'Cormorant Garamond',serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(232,200,122,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(138,100,200,0.06) 0%,transparent 60%),radial-gradient(ellipse 40% 30% at 50% 50%,rgba(232,200,122,0.03) 0%,transparent 70%);pointer-events:none;z-index:0}
+.page-wrap{position:relative;z-index:1;min-height:100vh}
+
+/* HEADER */
+header{padding:48px 40px 0;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:24px}
+.logo{font-family:var(--font-display);font-size:clamp(52px,8vw,96px);font-weight:300;letter-spacing:-0.02em;line-height:.9;color:var(--gold);text-shadow:0 0 80px rgba(232,200,122,0.3)}
+.logo-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.25em;color:var(--text3);text-transform:uppercase;margin-top:8px}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.search-wrap{position:relative}
+.search-wrap input{background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:100px;padding:10px 20px 10px 44px;color:var(--text);font-family:var(--font-body);font-size:13px;width:260px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-wrap input:focus{border-color:rgba(232,200,122,0.35);background:rgba(255,255,255,0.07);box-shadow:0 0 0 3px rgba(232,200,122,0.08)}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+select{background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:100px;padding:8px 16px;color:var(--text2);font-family:var(--font-body);font-size:12px;outline:none;cursor:pointer;transition:border-color .2s;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a5650'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:rgba(232,200,122,0.35)}
+select option{background:#1a1a2e;color:var(--text)}
+
+/* TABS */
+.tabs-bar{padding:32px 40px 0;display:flex;gap:4px;border-bottom:1px solid var(--border2);margin-bottom:40px;overflow-x:auto}
+.tab-btn{background:none;border:none;cursor:pointer;font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--text3);padding:12px 20px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;display:flex;align-items:center;gap:8px;letter-spacing:.01em;white-space:nowrap}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-btn svg{width:15px;height:15px;flex-shrink:0}
+.tab-count{background:rgba(232,200,122,0.1);color:var(--gold);font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:100px}
+.tab-fav-count{background:rgba(220,80,80,0.15);color:#e87a7a;font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:100px}
+
+/* SECTION HEADER */
+.section-header{padding:0 40px;display:flex;align-items:baseline;gap:16px;margin-bottom:24px}
+.section-title{font-family:var(--font-display);font-size:28px;font-weight:300;color:var(--text);letter-spacing:-.01em}
+.result-count{font-family:var(--font-mono);font-size:11px;color:var(--text3)}
+
+/* GRID */
+.grid{padding:0 40px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .3s,box-shadow .3s;position:relative;animation:cardIn .4s ease both}
+.card:hover{transform:translateY(-6px) scale(1.01);border-color:rgba(232,200,122,0.3);box-shadow:0 16px 48px rgba(0,0,0,.5),0 0 32px var(--gold-glow),0 0 0 1px rgba(232,200,122,0.08)}
+.card:hover .card-glow{opacity:1}
+.card-glow{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(232,200,122,0.06) 0%,transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* POSTER (real image) */
+.card-thumb{aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#0c0c18}
+.card-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease,opacity .3s}
+.card-thumb img.loaded{opacity:1}
+.card-thumb img:not(.loaded){opacity:0}
+.card-thumb .thumb-placeholder{position:absolute;inset:0;background:var(--thumb-bg,linear-gradient(135deg,#1a1830,#0e0e18));display:flex;align-items:center;justify-content:center;font-size:42px;transition:opacity .3s}
+.card-thumb img.loaded + .thumb-placeholder,.card-thumb img.loaded ~ .thumb-placeholder{opacity:0}
+.card-thumb::after{content:'';position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(to top,var(--card) 0%,transparent 100%);pointer-events:none;z-index:1}
+.card:hover .card-thumb img{transform:scale(1.04)}
+
+.card-rank{position:absolute;top:12px;left:12px;z-index:3;font-family:var(--font-mono);font-size:10px;color:var(--gold);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border:1px solid rgba(232,200,122,0.2);padding:3px 8px;border-radius:100px}
+
+/* FAV BUTTON on card */
+.card-fav-btn{position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.12);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s,transform .2s;opacity:0}
+.card:hover .card-fav-btn{opacity:1}
+.card-fav-btn.active{opacity:1;background:rgba(220,60,60,0.3);border-color:rgba(220,100,100,0.5)}
+.card-fav-btn svg{width:13px;height:13px;fill:none;stroke:#e87a7a;stroke-width:2;transition:fill .2s,transform .2s}
+.card-fav-btn.active svg{fill:#e87a7a;transform:scale(1.15)}
+.card-fav-btn:hover{transform:scale(1.1)}
+
+.card-body{padding:14px 14px 16px;position:relative;z-index:2}
+.card-genre-pill{display:inline-block;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.card-title{font-family:var(--font-display);font-size:17px;font-weight:400;line-height:1.25;color:var(--text);margin-bottom:8px;letter-spacing:-.01em}
+.card-meta{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;color:var(--text3)}
+.card-year{color:var(--text2)}
+.card-rating{display:flex;align-items:center;gap:4px;color:var(--gold)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-backdrop{position:absolute;inset:0;background:rgba(5,5,10,.85);backdrop-filter:blur(20px)}
+.modal{position:relative;z-index:1;background:linear-gradient(145deg,#16162a,#0f0f1c);border:1px solid var(--border);border-radius:20px;width:100%;max-width:520px;box-shadow:0 48px 120px rgba(0,0,0,.7),0 0 80px rgba(232,200,122,0.08);transform:scale(.94) translateY(16px);transition:transform .3s cubic-bezier(.34,1.56,.64,1);overflow:hidden}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-hero{height:240px;position:relative;overflow:hidden;background:#0c0c18}
+.modal-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.modal-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:70%;background:linear-gradient(to top,#16162a 0%,transparent 100%)}
+.modal-hero-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;background:var(--thumb-bg,linear-gradient(135deg,#1a1830,#0e0e18))}
+.modal-body{padding:28px 32px 32px}
+.modal-meta-row{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:16px;flex-wrap:wrap}
+.modal-pill{background:rgba(232,200,122,0.08);border:1px solid rgba(232,200,122,0.15);color:var(--gold);padding:4px 12px;border-radius:100px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.modal-title{font-family:var(--font-display);font-size:clamp(28px,5vw,38px);font-weight:300;color:var(--text);letter-spacing:-.02em;line-height:1.1;margin-bottom:16px}
+.modal-rating{display:flex;align-items:center;gap:6px;margin-bottom:20px;font-family:var(--font-mono);font-size:13px;color:var(--gold)}
+.modal-stars{letter-spacing:-2px}
+.modal-desc{font-size:14px;line-height:1.75;color:var(--text2);margin-bottom:28px}
+.modal-close{position:absolute;top:16px;right:16px;z-index:10;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .2s,color .2s}
+.modal-close:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.modal-fav-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(232,200,122,0.3);color:var(--gold);border-radius:100px;padding:11px 22px;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.modal-fav-btn:hover{background:rgba(232,200,122,0.1)}
+.modal-fav-btn.active{background:rgba(220,60,60,0.2);border-color:rgba(220,100,100,0.4);color:#e87a7a}
+.modal-fav-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:fill .2s}
+.modal-fav-btn.active svg{fill:#e87a7a}
+
+/* EMPTY */
+.empty{padding:80px 40px;text-align:center}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.empty-text{font-family:var(--font-display);font-size:24px;font-weight:300;color:var(--text3)}
+.empty-sub{font-size:13px;color:var(--text3);margin-top:8px}
+
+/* FAV EMPTY */
+.fav-empty{padding:100px 40px;text-align:center}
+.fav-empty-heart{font-size:64px;margin-bottom:20px;opacity:.25}
+.fav-empty-title{font-family:var(--font-display);font-size:28px;font-weight:300;color:var(--text3);margin-bottom:8px}
+.fav-empty-sub{font-size:13px;color:var(--text3);line-height:1.6}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* TAB SECTIONS */
+.tab-section{display:none}
+.tab-section.active{display:block}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  header{padding:28px 20px 0;gap:16px}
+  .controls{align-items:stretch}
+  .search-wrap input{width:100%}
+  .filter-row{justify-content:flex-start}
+  .tabs-bar{padding:24px 20px 0;gap:0}
+  .tab-btn{padding:10px 14px;font-size:13px}
+  .section-header{padding:0 20px}
+  .grid{padding:0 20px 60px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .modal-body{padding:20px 24px 24px}
+}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<header>
+  <div>
+    <div class="logo">CRANGE</div>
+    <div class="logo-sub">культовый каталог · 2026
+    </div>
+  </div>
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Поиск по названию...">
+    </div>
+    <div class="filter-row">
+      <select id="genreFilter"><option value="">Все жанры</option></select>
+      <select id="sortSelect">
+        <option value="rating">По рейтингу</option>
+        <option value="year_desc">Новые сначала</option>
+        <option value="year_asc">Старые сначала</option>
+        <option value="alpha">По алфавиту</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" data-tab="movies">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 7h5M17 17h5"/></svg>
+    Фильмы <span class="tab-count" id="tab-count-movies">0</span>
+  </button>
+  <button class="tab-btn" data-tab="books">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    Книги <span class="tab-count" id="tab-count-books">0</span>
+  </button>
+  <button class="tab-btn" data-tab="games">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 12h2M15 10h2"/></svg>
+    Игры <span class="tab-count" id="tab-count-games">0</span>
+  </button>
+  <button class="tab-btn" data-tab="favorites">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Избранное <span class="tab-fav-count" id="tab-count-favorites">0</span>
+  </button>
+</div>
+
+<div id="movies" class="tab-section active">
+  <div class="section-header">
+    <div class="section-title">Лучшие фильмы</div>
+    <div class="result-count" id="movies-count"></div>
+  </div>
+  <div class="grid" id="movies-grid"></div>
+</div>
+
+<div id="books" class="tab-section">
+  <div class="section-header">
+    <div class="section-title">Лучшие книги</div>
+    <div class="result-count" id="books-count"></div>
+  </div>
+  <div class="grid" id="books-grid"></div>
+</div>
+
+<div id="games" class="tab-section">
+  <div class="section-header">
+    <div class="section-title">Лучшие игры</div>
+    <div class="result-count" id="games-count"></div>
+  </div>
+  <div class="grid" id="games-grid"></div>
+</div>
+
+<div id="favorites" class="tab-section">
+  <div class="section-header">
+    <div class="section-title">Избранное</div>
+    <div class="result-count" id="favorites-count"></div>
+  </div>
+  <div class="grid" id="favorites-grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal" id="modalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-hero" id="modalHero">
+      <img id="modalHeroImg" src="" alt="" style="display:none">
+      <div class="modal-hero-fallback" id="modalHeroFallback"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta-row">
+        <span class="modal-pill" id="modalGenre"></span>
+        <span id="modalYear"></span>
+      </div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-rating"><span class="modal-stars" id="modalStars"></span><span id="modalRating"></span></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <button class="modal-fav-btn" id="modalFavBtn">
+        <svg id="modalFavIcon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="modalFavText">В избранное</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── POSTER URLS ─────────────────────────────────────────────────────────────
+// Using TMDB image CDN + Open Library covers + SteamSpy + other free sources
+const POSTERS = {
+  // MOVIES — TMDB poster paths
+  'm1': 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', // Interstellar
+  'm2': 'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg', // Dark Knight
+  'm3': 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upOsy2Y6IwDhK8bt.jpg', // Inception
+  'm4': 'https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg', // Schindler's List
+  'm5': 'https://image.tmdb.org/t/p/w500/i0elk31jFjrjQm6Z0RXPXxpVMYj.jpg', // American Beauty
+  'm6': 'https://image.tmdb.org/t/p/w500/uS9m8OBk1A8eM9I042bx8XXpqAq.jpg', // Silence of Lambs
+  'm7': 'https://image.tmdb.org/t/p/w500/9sTBvRbC7T4S7j7EkbGpFtjDfHV.jpg', // Once upon in America
+  'm8': 'https://image.tmdb.org/t/p/w500/ve72VxNqsuZ8e0ObFTHkGMDNvDs.jpg', // 2001
+  'm51': 'https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg', // Avatar
+  'm52': 'https://image.tmdb.org/t/p/w500/d5NXSklpcvkCgnpLIOBrMSADCiI.jpg', // Dune 1
+  'm53': 'https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg', // Spider-Man NWH
+  'm54': 'https://image.tmdb.org/t/p/w500/pIkRyD18kl4FhoCNQuWxWu5cBLM.jpg', // Oppenheimer
+  'm55': 'https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg', // Barbie
+  'm56': 'https://image.tmdb.org/t/p/w500/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg', // Top Gun Maverick
+  'm57': 'https://image.tmdb.org/t/p/w500/yDHYTfA3R0jFYba16jBB1ef8oIt.jpg', // Everything Everywhere
+  'm58': 'https://image.tmdb.org/t/p/w500/4gKBLFGC4mWbvScv3Zcsk7vjMy8.jpg', // Joker
+  'm59': 'https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg', // Avengers Endgame
+  'm60': 'https://image.tmdb.org/t/p/w500/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg', // Parasite
+  // BOOKS — Open Library covers
+  'b1': 'https://covers.openlibrary.org/b/id/8235423-L.jpg',   // 1984
+  'b2': 'https://covers.openlibrary.org/b/id/8228691-L.jpg',   // Crime & Punishment
+  'b3': 'https://covers.openlibrary.org/b/id/8231052-L.jpg',   // Master Margarita
+  'b4': 'https://covers.openlibrary.org/b/id/12818862-L.jpg',  // Brothers Karamazov
+  'b5': 'https://covers.openlibrary.org/b/id/8739161-L.jpg',   // Dune (book)
+  'b6': 'https://covers.openlibrary.org/b/id/8406786-L.jpg',   // Catcher Rye
+  'b7': 'https://covers.openlibrary.org/b/id/8228888-L.jpg',   // One Flew Over
+  'b8': 'https://covers.openlibrary.org/b/id/7984916-L.jpg',   // Harry Potter
+  'b9': 'https://covers.openlibrary.org/b/id/8236697-L.jpg',   // Little Prince
+  'b10': 'https://covers.openlibrary.org/b/id/8260191-L.jpg',  // Moby Dick
+  // GAMES — using SteamGridDB or store thumbnails
+  'g1': 'https://cdn.cloudflare.steamstatic.com/steam/apps/292030/library_600x900.jpg',   // Witcher 3
+  'g2': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/library_600x900.jpg',  // RDR2
+  'g3': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/library_600x900.jpg',  // Cyberpunk
+  'g4': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_600x900.jpg',  // Elden Ring
+  'g5': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/library_600x900.jpg',  // God of War
+  'g6': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1888930/library_600x900.jpg',  // Last of Us
+  'g7': 'https://cdn.cloudflare.steamstatic.com/steam/apps/7670/library_600x900.jpg',     // Bioshock
+  'g8': 'https://cdn.cloudflare.steamstatic.com/steam/apps/24980/library_600x900.jpg',    // Mass Effect 2
+  'g9': 'https://cdn.cloudflare.steamstatic.com/steam/apps/220/library_600x900.jpg',      // HL2
+  'g10': 'https://cdn.cloudflare.steamstatic.com/steam/apps/570940/library_600x900.jpg',  // Dark Souls
+  'g11': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1517290/library_600x900.jpg', // Bloodborne (remaster pc)
+  'g12': 'https://cdn.cloudflare.steamstatic.com/steam/apps/632470/library_600x900.jpg',  // Disco Elysium
+  'g13': 'https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_600x900.jpg',  // Hollow Knight
+  'g14': 'https://cdn.cloudflare.steamstatic.com/steam/apps/504230/library_600x900.jpg',  // Celeste
+  'g15': 'https://cdn.cloudflare.steamstatic.com/steam/apps/261570/library_600x900.jpg',  // Ori BF
+  'g16': 'https://cdn.cloudflare.steamstatic.com/steam/apps/271590/library_600x900.jpg',  // GTA V
+  'g17': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1672970/library_600x900.jpg', // Minecraft
+  'g18': 'https://cdn.cloudflare.steamstatic.com/steam/apps/620/library_600x900.jpg',     // Portal 2
+  'g19': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/library_600x900.jpg', // Hades
+  'g20': 'https://cdn.cloudflare.steamstatic.com/steam/apps/413150/library_600x900.jpg',  // Stardew
+  'g21': 'https://cdn.cloudflare.steamstatic.com/steam/apps/814380/library_600x900.jpg',  // Sekiro
+  'g22': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1687950/library_600x900.jpg', // Persona 5 Royal
+  'g30': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/library_600x900.jpg', // BG3
+  'g33': 'https://cdn.cloudflare.steamstatic.com/steam/apps/2180800/library_600x900.jpg', // BOTW... use NSO
+  'g51': 'https://cdn.cloudflare.steamstatic.com/steam/apps/570/library_600x900.jpg',     // Dota 2
+  'g52': 'https://cdn.cloudflare.steamstatic.com/steam/apps/730/library_600x900.jpg',     // CS2
+  'g53': 'https://cdn.cloudflare.steamstatic.com/steam/apps/252490/library_600x900.jpg',  // Rust
+  'g54': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/library_600x900.jpg', // Apex Legends
+  'g55': 'https://cdn.cloudflare.steamstatic.com/steam/apps/578080/library_600x900.jpg',  // PUBG
+  'g56': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1716740/library_600x900.jpg', // Phasmophobia? — use Escape from Tarkov
+  'g57': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1366540/library_600x900.jpg', // Valheim
+  'g58': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1151340/library_600x900.jpg', // Fallout76? — use Warframe
+  'g59': 'https://cdn.cloudflare.steamstatic.com/steam/apps/440/library_600x900.jpg',     // TF2
+  'g60': 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/library_600x900.jpg', // League of Legends — use placeholder
+};
+
+const THUMB_GRADIENTS=[
+  'linear-gradient(135deg,#1a1020,#0e080e)',
+  'linear-gradient(135deg,#101a20,#080e14)',
+  'linear-gradient(135deg,#1a1a10,#0e0e08)',
+  'linear-gradient(135deg,#0f1a18,#080e0d)',
+  'linear-gradient(135deg,#1a1018,#0e080d)',
+  'linear-gradient(135deg,#101218,#0a0a10)',
+  'linear-gradient(135deg,#1a150e,#0e0b08)',
+  'linear-gradient(135deg,#0d1a14,#080e0b)',
+];
+
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const MOVIES=[
+  {id:'m51',title:'Аватар',year:2009,genre:'Фантастика',rating:7.9,desc:'Человечество колонизирует луну Пандора, а паралитик-морпех получает тело аватара и оказывается между двух миров. Кэмерон создал визуальную революцию в кино.'},
+  {id:'m52',title:'Дюна',year:2021,genre:'Фантастика',rating:8.0,desc:'Юный Пол Атрейдес прибывает на пустынную планету Арракис — единственный источник самого ценного вещества во вселенной. Вильнёв экранизировал неэкранизируемое.'},
+  {id:'m53',title:'Человек-паук: Нет пути домой',year:2021,genre:'Боевик',rating:8.2,desc:'Питер Паркер просит Стрэнджа стереть всем память о его личности и открывает многовселенную. Лучший фанатский фильм Marvel.'},
+  {id:'m54',title:'Оппенгеймер',year:2023,genre:'Драма',rating:8.4,desc:'История создателя атомной бомбы — от Манхэттенского проекта до политического преследования. Нолан снял эпос о гении и ответственности.'},
+  {id:'m55',title:'Барби',year:2023,genre:'Комедия',rating:7.0,desc:'Барби попадает в реальный мир и обнаруживает, что там всё работает иначе. Гервиг сняла умную деконструкцию поп-культуры с неожиданной глубиной.'},
+  {id:'m56',title:'Топ Ган: Мэверик',year:2022,genre:'Боевик',rating:8.3,desc:'Легендарный лётчик Мэверик готовит элитных пилотов к невозможной миссии. Лучший фильм-блокбастер 2022 года — чистый кинематографический кайф.'},
+  {id:'m57',title:'Всё везде и сразу',year:2022,genre:'Фантастика',rating:7.8,desc:'Китаянка-прачечница обнаруживает, что может использовать силы своих альтернативных жизней, чтобы спасти мультивселенную. Полное безумие Дэниэлс.'},
+  {id:'m58',title:'Джокер',year:2019,genre:'Триллер',rating:8.4,desc:'История превращения неудачливого комика Артура Флека в хаотичного злодея Готэма. Феникс получил Оскар за роль жизни.'},
+  {id:'m59',title:'Мстители: Финал',year:2019,genre:'Боевик',rating:8.4,desc:'Оставшиеся герои отправляются в прошлое, чтобы обратить щелчок Таноса. Эпическое завершение 22-фильмовой саги Marvel.'},
+  {id:'m60',title:'Паразиты',year:2019,genre:'Триллер',rating:8.5,desc:'Бедная семья постепенно проникает в жизнь богатой. Пон Джун-хо снял идеальный фильм о классовом неравенстве, получив Оскар за лучший фильм.'},
+  {id:'m2',title:'Тёмный рыцарь',year:2008,genre:'Боевик',rating:9.0,desc:'Бэтмен противостоит Джокеру, хаотичному анархисту, который ввергает Готэм в анархию. Лучший супергеройский фильм в истории кино.'},
+  {id:'m1',title:'Интерстеллар',year:2014,genre:'Фантастика',rating:9.0,desc:'Группа астронавтов отправляется сквозь червоточину к другим галактикам в поисках нового дома для человечества. Эпос о любви, времени и бесконечности.'},
+  {id:'m3',title:'Начало',year:2010,genre:'Триллер',rating:8.8,desc:'Вор, способный проникать в сны людей, получает задание посеять идею в разуме жертвы. Слоёный, как матрёшка, шедевр Нолана.'},
+  {id:'m4',title:'Список Шиндлера',year:1993,genre:'Драма',rating:9.0,desc:'История немецкого промышленника Оскара Шиндлера, спасшего более тысячи евреев во время Холокоста. Один из величайших фильмов Спилберга.'},
+  {id:'m6',title:'Молчание ягнят',year:1991,genre:'Триллер',rating:8.6,desc:'Стажёр ФБР обращается за помощью к гениальному психопату Ганнибалу Лектеру. Психологический триллер, завоевавший Оскар.'},
+  {id:'m8',title:'2001: Космическая одиссея',year:1968,genre:'Фантастика',rating:8.3,desc:'Экипаж космического корабля исследует загадочный монолит при помощи суперкомпьютера HAL. Кубрик создал вечность.'},
+];
+
+const BOOKS=[
+  {id:'b1',title:'1984',year:1949,genre:'Антиутопия',rating:9.7,desc:'Уинстон Смит живёт в тоталитарном государстве под неусыпным наблюдением Большого Брата. Оруэлл создал главный политический роман XX века.'},
+  {id:'b2',title:'Преступление и наказание',year:1866,genre:'Классика',rating:9.5,desc:'Студент Раскольников убивает старуху-процентщицу ради идеи и переживает психологическую катастрофу. Достоевский написал роман о совести.'},
+  {id:'b3',title:'Мастер и Маргарита',year:1967,genre:'Фэнтези',rating:9.6,desc:'Дьявол приезжает в советскую Москву, пока в параллельной истории разворачивается суд над Иисусом. Булгаков написал зашифрованную сатиру.'},
+  {id:'b4',title:'Братья Карамазовы',year:1880,genre:'Классика',rating:9.3,desc:'Три брата расследуют убийство отца и каждый находит свой ответ на вопрос о Боге. Последний роман Достоевского — итог его философии.'},
+  {id:'b5',title:'Дюна',year:1965,genre:'Фантастика',rating:9.5,desc:'Пол Атрейдес становится мессией пустынной планеты Арракис. Герберт создал самый масштабный фантастический мир в литературе.'},
+  {id:'b6',title:'Над пропастью во ржи',year:1951,genre:'Классика',rating:8.9,desc:'Бунтарь Холден Колфилд сбегает из школы-интерната и бродит по Нью-Йорку. Сэлинджер написал манифест подростковой тревоги.'},
+  {id:'b7',title:'Пролетая над гнездом кукушки',year:1962,genre:'Классика',rating:9.2,desc:'Симулянт МакМёрфи попадает в психиатрическую больницу и бросает вызов системе. Кизи о свободе и власти.'},
+  {id:'b8',title:'Гарри Поттер и философский камень',year:1997,genre:'Фэнтези',rating:9.0,desc:'Мальчик-сирота узнаёт, что он волшебник, и поступает в школу Хогвартс. Роулинг создала мировую мифологию поколения.'},
+  {id:'b9',title:'Маленький принц',year:1943,genre:'Сказка',rating:9.4,desc:'Принц с астероида путешествует по Вселенной и встречает лётчика в пустыне. Экзюпери о любви и одиночестве.'},
+  {id:'b10',title:'Моби Дик',year:1851,genre:'Приключения',rating:8.5,desc:'Капитан Ахав одержимо охотится за белым китом. Мелвилл написал американскую Одиссею.'},
+  {id:'b32',title:'Игра престолов',year:1996,genre:'Фэнтези',rating:9.2,desc:'Борьба за Железный трон в мире с суровыми зимами и древней магией. Мартин создал самую реалистичную фэнтези.'},
+  {id:'b33',title:'Братство кольца',year:1954,genre:'Фэнтези',rating:9.5,desc:'Хоббит и его спутники отправляются уничтожить Кольцо Всевластья. Толкин изобрёл современное фэнтези.'},
+  {id:'b34',title:'Сапиенс',year:2011,genre:'Документальная',rating:9.0,desc:'История человечества от древних людей до наших дней. Харари ответил на вопрос, кто мы и откуда.'},
+  {id:'b47',title:'Война и мир',year:1869,genre:'Исторический',rating:9.3,desc:'Жизнь нескольких дворянских семей во время наполеоновских войн. Толстой написал величайший роман всех времён.'},
+  {id:'b46',title:'451 градус по Фаренгейту',year:1953,genre:'Антиутопия',rating:8.9,desc:'В мире будущего книги сжигают, а пожарные их поджигают. Брэдбери написал гимн книгам и мысли.'},
+  {id:'b43',title:'Три товарища',year:1936,genre:'Классика',rating:9.1,desc:'Трое друзей-ветеранов живут в послевоенной Германии и влюбляются. Ремарк о потерянном поколении.'},
+];
+
+const GAMES=[
+  // Modern multiplayer
+  {id:'g51',title:'Dota 2',year:2013,genre:'MOBA',rating:8.5,desc:'5 против 5 — команды уничтожают базы друг друга, управляя 124 героями с уникальными механиками. Valve создала глубочайшую соревновательную игру на планете.'},
+  {id:'g52',title:'Counter-Strike 2',year:2023,genre:'Шутер',rating:8.8,desc:'Обновлённый движок Source 2, переработанная физика дыма и прицельности. Valve дала второй вдох культовому соревновательному шутеру.'},
+  {id:'g53',title:'Rust',year:2018,genre:'Выживание',rating:7.9,desc:'Ты голый на острове с камнем в руках. Строй, воюй, предавай — или умри. Facepunch создали самый жестокий и захватывающий сурвайвл-опыт.'},
+  {id:'g54',title:'Apex Legends',year:2019,genre:'Шутер',rating:8.4,desc:'12 уникальных легенд со способностями сражаются в батл-рояле. Respawn придумала лучшую систему движения в шутерах.'},
+  {id:'g55',title:'PUBG: Battlegrounds',year:2017,genre:'Шутер',rating:7.8,desc:'100 игроков приземляются на остров и ищут оружие, пока зона сужается. PlayerUnknown создал жанр батл-рояль.'},
+  {id:'g57',title:'Valheim',year:2021,genre:'Выживание',rating:8.7,desc:'Викинг попадает в скандинавский загробный мир и должен победить пятерых древних боссов. Iron Gate создала indie-хит с потрясающей атмосферой.'},
+  {id:'g17',title:'Minecraft',year:2011,genre:'Выживание',rating:9.7,desc:'Бесконечный процедурно-генерируемый мир для строительства и выживания. Перссон создал самую продаваемую игру в истории.'},
+  // Classic greats
+  {id:'g1',title:'The Witcher 3',year:2015,genre:'RPG',rating:9.8,desc:'Геральт из Ривии ищет свою приёмную дочь в охваченном войной мире. Лучшая RPG в истории по глубине мира.'},
+  {id:'g2',title:'Red Dead Redemption 2',year:2018,genre:'Приключения',rating:9.7,desc:'Аутло Артур Морган переживает закат эпохи Дикого Запада. Rockstar создали самый живой мир в играх.'},
+  {id:'g3',title:'Cyberpunk 2077',year:2020,genre:'RPG',rating:9.0,desc:'Наёмник Ви выживает в мегаполисе будущего с оружием легенды в голове. CD Projekt создали нуарный шедевр.'},
+  {id:'g4',title:'Elden Ring',year:2022,genre:'Action RPG',rating:9.8,desc:'Потухший Маяк блуждает по Межземью в поисках Великих Рун. FromSoftware и Мартин создали эпос.'},
+  {id:'g5',title:'God of War (2018)',year:2018,genre:'Action',rating:9.6,desc:'Кратос и его сын Атрей путешествуют по скандинавским мирам. Sony Santa Monica переосмыслила всю серию.'},
+  {id:'g6',title:'The Last of Us',year:2013,genre:'Action',rating:9.5,desc:'Контрабандист Джоэл везёт девочку Элли через постапокалиптическую Америку. Нотти Дог сделала играбельное кино.'},
+  {id:'g9',title:'Half-Life 2',year:2004,genre:'Шутер',rating:9.8,desc:'Гордон Фримен восстаёт против инопланетных оккупантов. Valve создала игру, изменившую индустрию навсегда.'},
+  {id:'g12',title:'Disco Elysium',year:2019,genre:'RPG',rating:9.6,desc:'Детектив с амнезией расследует убийство в умирающем городе. ZA/UM написала лучший игровой сценарий.'},
+  {id:'g19',title:'Hades',year:2020,genre:'Roguelike',rating:9.5,desc:'Загрей снова и снова сбегает из Подземного царства. Supergiant создала лучший roguelike с нарративом.'},
+  {id:'g30',title:"Baldur's Gate 3",year:2023,genre:'RPG',rating:9.8,desc:'Группа героев с паразитами в голове спасает мир от Абсолюта. Larian сделала лучшую RPG эпохи.'},
+  {id:'g20',title:'Stardew Valley',year:2016,genre:'Симулятор',rating:9.4,desc:'Программист уезжает на ферму деда и строит новую жизнь. Один разработчик создал идеальную уютную игру.'},
+  {id:'g16',title:'GTA V',year:2013,genre:'Приключения',rating:9.3,desc:'Три преступника делают одно последнее дело в Лос-Сантосе. Rockstar создали живейший виртуальный мегаполис.'},
+  {id:'g18',title:'Portal 2',year:2011,genre:'Головоломка',rating:9.7,desc:'Тест-субъект сбегает из лаборатории с помощью портальной пушки. Valve написала самый умный кооп в играх.'},
+];
+
+// ── FAVORITES (localStorage) ──────────────────────────────────────────────
+const LS_KEY = 'crange_favorites';
+function loadFavs(){
+  try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch{return []}
+}
+function saveFavs(arr){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(arr))}catch{}
+}
+function isFav(id){ return loadFavs().includes(id) }
+function toggleFav(id){
+  let favs = loadFavs();
+  if(favs.includes(id)) favs = favs.filter(f=>f!==id);
+  else favs.push(id);
+  saveFavs(favs);
+  updateFavCount();
+  return favs.includes(id);
+}
+function updateFavCount(){
+  const n = loadFavs().length;
+  document.getElementById('tab-count-favorites').textContent = n;
+}
+
+// ── ALL ITEMS MAP ──────────────────────────────────────────────────────────
+const ALL_ITEMS = {};
+[...MOVIES,...BOOKS,...GAMES].forEach(it=>{ ALL_ITEMS[it.id]=it; });
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let currentTab='movies';
+let currentItem=null;
+const DATA={movies:MOVIES,books:BOOKS,games:GAMES};
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function getGradient(idx){return THUMB_GRADIENTS[idx%THUMB_GRADIENTS.length]}
+function stars(r){
+  const full=Math.floor(r/2);
+  const half=(r%2)>=1?1:0;
+  return '★'.repeat(full)+(half?'½':'');
+}
+
+function buildCard(item,idx){
+  const g=getGradient(idx);
+  const poster=POSTERS[item.id];
+  const fav=isFav(item.id);
+
+  const div=document.createElement('div');
+  div.className='card';
+  div.style.setProperty('--thumb-bg',g);
+  div.style.animationDelay=(idx*0.03)+'s';
+
+  let imgHtml='';
+  if(poster){
+    imgHtml=`<img src="${poster}" alt="${item.title}" loading="lazy" onload="this.classList.add('loaded')" onerror="this.style.display='none'">`;
+  }
+
+  div.innerHTML=`
+    <div class="card-thumb">
+      ${imgHtml}
+      <div class="thumb-placeholder">${getItemIcon(item)}</div>
+    </div>
+    <span class="card-rank">#${idx+1}</span>
+    <button class="card-fav-btn ${fav?'active':''}" title="${fav?'Убрать из избранного':'В избранное'}">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+    <div class="card-body">
+      <div class="card-genre-pill">${item.genre}</div>
+      <div class="card-title">${item.title}</div>
+      <div class="card-meta">
+        <span class="card-year">${item.year}</span>
+        <span class="card-dot">·</span>
+        <span class="card-rating">★ ${item.rating}</span>
+      </div>
+    </div>
+    <div class="card-glow"></div>`;
+
+  // fav button
+  const favBtn = div.querySelector('.card-fav-btn');
+  favBtn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    const isNowFav = toggleFav(item.id);
+    favBtn.classList.toggle('active', isNowFav);
+    favBtn.title = isNowFav ? 'Убрать из избранного' : 'В избранное';
+    // Update modal fav btn if same item open
+    if(currentItem && currentItem.id===item.id) updateModalFavBtn();
+    // If in favorites tab, re-render it
+    if(currentTab==='favorites') renderFavorites();
+  });
+
+  div.addEventListener('click',()=>openModal(item,g));
+  return div;
+}
+
+function getItemIcon(item){
+  if(DATA.movies && DATA.movies.find(m=>m.id===item.id)) return '🎬';
+  if(DATA.books && DATA.books.find(b=>b.id===item.id)) return '📖';
+  return '🎮';
+}
+
+function renderGrid(tab){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const g=document.getElementById('genreFilter').value;
+  const s=document.getElementById('sortSelect').value;
+
+  let items=[...DATA[tab]].filter(it=>{
+    const matchQ=!q||it.title.toLowerCase().includes(q)||it.desc.toLowerCase().includes(q);
+    const matchG=!g||it.genre===g;
+    return matchQ&&matchG;
+  });
+
+  if(s==='rating') items.sort((a,b)=>b.rating-a.rating);
+  else if(s==='year_desc') items.sort((a,b)=>b.year-a.year);
+  else if(s==='year_asc') items.sort((a,b)=>a.year-b.year);
+  else if(s==='alpha') items.sort((a,b)=>a.title.localeCompare(b.title,'ru'));
+
+  const grid=document.getElementById(tab+'-grid');
+  grid.innerHTML='';
+  document.getElementById(tab+'-count').textContent=`${items.length} позиций`;
+  document.getElementById('tab-count-'+tab).textContent=items.length;
+
+  if(items.length===0){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-text">Ничего не найдено</div></div>';
+    return;
+  }
+  const frag=document.createDocumentFragment();
+  items.forEach((item,i)=>frag.appendChild(buildCard(item,i)));
+  grid.appendChild(frag);
+}
+
+function renderFavorites(){
+  const favIds = loadFavs();
+  const grid = document.getElementById('favorites-grid');
+  grid.innerHTML = '';
+  document.getElementById('favorites-count').textContent = `${favIds.length} позиций`;
+  updateFavCount();
+
+  if(favIds.length===0){
+    grid.innerHTML=`
+      <div class="fav-empty" style="grid-column:1/-1">
+        <div class="fav-empty-heart">♡</div>
+        <div class="fav-empty-title">Пока пусто</div>
+        <div class="fav-empty-sub">Нажми на сердечко на карточке<br>или в окне описания, чтобы добавить в избранное</div>
+      </div>`;
+    return;
+  }
+
+  const frag=document.createDocumentFragment();
+  favIds.forEach((id,i)=>{
+    const item=ALL_ITEMS[id];
+    if(item) frag.appendChild(buildCard(item,i));
+  });
+  grid.appendChild(frag);
+}
+
+function populateGenreFilter(){
+  if(currentTab==='favorites') {
+    const sel=document.getElementById('genreFilter');
+    sel.innerHTML='<option value="">Все жанры</option>';
+    return;
+  }
+  const items=DATA[currentTab];
+  const genres=[...new Set(items.map(i=>i.genre))].sort();
+  const sel=document.getElementById('genreFilter');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Все жанры</option>';
+  genres.forEach(g=>{
+    const o=document.createElement('option');
+    o.value=g;o.textContent=g;
+    if(g===cur)o.selected=true;
+    sel.appendChild(o);
+  });
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function openModal(item,g){
+  currentItem=item;
+  const poster=POSTERS[item.id];
+  const heroImg=document.getElementById('modalHeroImg');
+  const heroFb=document.getElementById('modalHeroFallback');
+  document.getElementById('modalHero').style.setProperty('--thumb-bg',g||getGradient(0));
+
+  if(poster){
+    heroImg.style.display='block';
+    heroImg.src=poster;
+    heroImg.alt=item.title;
+    heroFb.textContent='';
+    heroFb.style.display='none';
+    heroImg.onerror=()=>{heroImg.style.display='none';heroFb.style.display='flex';heroFb.textContent=getItemIcon(item)};
+  } else {
+    heroImg.style.display='none';
+    heroFb.style.display='flex';
+    heroFb.textContent=getItemIcon(item);
+  }
+
+  document.getElementById('modalGenre').textContent=item.genre;
+  document.getElementById('modalYear').textContent=item.year>0?item.year:'~'+Math.abs(item.year)+' до н.э.';
+  document.getElementById('modalTitle').textContent=item.title;
+  const s=stars(item.rating);
+  document.getElementById('modalStars').textContent=s+' ';
+  document.getElementById('modalRating').textContent=item.rating+' / 10';
+  document.getElementById('modalDesc').textContent=item.desc;
+  updateModalFavBtn();
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function updateModalFavBtn(){
+  if(!currentItem) return;
+  const fav=isFav(currentItem.id);
+  const btn=document.getElementById('modalFavBtn');
+  const icon=document.getElementById('modalFavIcon');
+  const text=document.getElementById('modalFavText');
+  btn.classList.toggle('active',fav);
+  icon.style.fill = fav ? '#e87a7a' : 'none';
+  text.textContent = fav ? 'В избранном ✓' : 'В избранное';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ── TABS ───────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const tab=btn.dataset.tab;
+    if(tab===currentTab)return;
+    currentTab=tab;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(tab).classList.add('active');
+    document.getElementById('searchInput').value='';
+    document.getElementById('genreFilter').value='';
+    populateGenreFilter();
+
+    if(tab==='favorites'){
+      renderFavorites();
+    } else {
+      renderGrid(tab);
+    }
+  });
+});
+
+// ── CONTROLS ──────────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input',()=>{
+  if(currentTab!=='favorites') renderGrid(currentTab);
+});
+document.getElementById('genreFilter').addEventListener('change',()=>{
+  if(currentTab!=='favorites') renderGrid(currentTab);
+});
+document.getElementById('sortSelect').addEventListener('change',()=>{
+  if(currentTab!=='favorites') renderGrid(currentTab);
+});
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('modalBackdrop').addEventListener('click',closeModal);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+document.getElementById('modalFavBtn').addEventListener('click',()=>{
+  if(!currentItem) return;
+  const isNowFav=toggleFav(currentItem.id);
+  updateModalFavBtn();
+  // Update any visible card
+  if(currentTab==='favorites') renderFavorites();
+  else renderGrid(currentTab);
+});
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+populateGenreFilter();
+renderGrid('movies');
+// Pre-set counts for books/games tabs
+document.getElementById('tab-count-books').textContent=BOOKS.length;
+document.getElementById('tab-count-games').textContent=GAMES.length;
+updateFavCount();
+</script>
+</body>
+</html>
